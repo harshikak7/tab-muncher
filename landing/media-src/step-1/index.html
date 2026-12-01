@@ -1,0 +1,476 @@
+<!doctype html>
+<!--
+  Step 1 clip: "Install the app". ~8.5s loop, 720x450.
+  Every hold/glide is a named duration in ../shared/timing.js under "step-1"; the script below
+  chains them in order (and derives the loop length), so retime there, not here.
+    Releases page (hold) -> click .exe -> download fills (hold) -> Open file ->
+    "Unknown publisher" prompt -> More info (hold) -> Run anyway (long hold, pulsing ring, label) ->
+    first-launch picker (copy of src/components/Welcome.tsx) on Sal -> tap Iggy (happy, hold) ->
+    end hold -> fade back to frame 0
+  Sal and Iggy tiles use the app's real rig poses (../assets/rig-*.js, from `npm run rig`).
+  Open this file in a browser to watch it loop live.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="poster" content="0" />
+    <title>Step 1 · Install the app</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fredoka:wght@400;500;600;700&display=block"
+    />
+    <link rel="stylesheet" href="../shared/scene.css" />
+    <style>
+      /* ================= browser on the Releases page ================= */
+      .browser {
+        left: 20px;
+        top: 16px;
+        width: 680px;
+        height: 418px;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: #fff;
+      }
+      /* dims the browser while the prompt is up */
+      .scrim {
+        inset: 0;
+        background: rgba(28, 26, 46, 0.45);
+      }
+      .browser__tabs {
+        height: 40px;
+        padding: 8px 10px 0;
+        background: #f3efe6;
+      }
+      .browser__tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 250px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 10px 10px 0 0;
+        background: #fff;
+        font: 600 15px/1 var(--body);
+      }
+      .browser__tab i {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: var(--ink);
+      }
+      .browser__url {
+        height: 42px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .browser__url span {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: #f3efe6;
+        font: 500 14px/1 var(--mono);
+        color: var(--ink-2);
+      }
+      .rel {
+        position: absolute;
+        left: 28px;
+        top: 100px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .rel h1 {
+        margin: 0;
+        font: 800 36px/1 var(--display);
+        letter-spacing: -0.03em;
+      }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--tint);
+        color: var(--strong);
+        font: 700 14px/1 var(--body);
+      }
+      .assets-label {
+        position: absolute;
+        left: 28px;
+        top: 146px;
+        font: 500 13px/1 var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--ink-2);
+      }
+      .row {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 14px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        font: 500 17px/1 var(--mono);
+      }
+      .row b {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: #f3efe6;
+        font: 700 13px/1 var(--body);
+      }
+      .row em {
+        margin-left: auto;
+        font: 700 18px/1 var(--body);
+        font-style: normal;
+        color: var(--ink-2);
+      }
+      .row--exe {
+        top: 168px;
+      }
+      .row--msi { top: 224px; }
+      .row--zip { top: 280px; }
+
+      /* download bubble */
+      .dl {
+        right: 14px;
+        top: 46px;
+        width: 300px;
+        padding: 12px 14px 14px;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: var(--paper);
+        box-shadow: 0 10px 24px -14px rgba(28, 26, 46, 0.45);
+      }
+      .dl small {
+        display: block;
+        margin-bottom: 8px;
+        font: 500 12px/1 var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--ink-2);
+      }
+      .dl__row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 600 15px/1.2 var(--body);
+      }
+      .dl__row b {
+        width: 22px;
+        height: 26px;
+        border-radius: 4px;
+        background: var(--ink);
+      }
+      .dl__name {
+        flex: 1;
+        min-width: 0;
+      }
+      .dl__bar {
+        height: 6px;
+        margin-top: 6px;
+        border-radius: 99px;
+        background: #ece7db;
+        overflow: hidden;
+      }
+      .dl__bar i {
+        display: block;
+        height: 100%;
+        background: var(--strong);
+      }
+      .dl__open {
+        font: 700 15px/1 var(--body);
+        color: var(--strong);
+        text-decoration: underline;
+      }
+
+      /* ================= "unknown publisher" prompt (simplified, brand-styled) ================= */
+      .smart {
+        left: 70px;
+        top: 30px;
+        width: 580px;
+        height: 350px;
+        padding: 28px 32px;
+        border-radius: 14px;
+        background: #1f5f9e;
+        color: #fff;
+      }
+      .smart__head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font: 800 34px/1 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .smart__head svg {
+        width: 34px;
+        height: 34px;
+      }
+      .smart p {
+        margin: 14px 0 0;
+        font: 400 20px/1.35 var(--body);
+        opacity: 0.92;
+      }
+      .more {
+        position: absolute;
+        left: 26px;
+        top: 136px;
+        padding: 4px 6px;
+        border-radius: 8px;
+        font: 700 20px/1.2 var(--body);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .details {
+        position: absolute;
+        left: 32px;
+        top: 186px;
+        font: 500 16px/1.7 var(--mono);
+      }
+      .details span {
+        opacity: 0.75;
+      }
+      .btns {
+        position: absolute;
+        right: 30px;
+        bottom: 22px;
+        display: flex;
+        gap: 12px;
+      }
+      .btn {
+        display: grid;
+        place-items: center;
+        height: 46px;
+        padding: 0 22px;
+        border: 2px solid #fff;
+        border-radius: 8px;
+        font: 700 18px/1 var(--body);
+      }
+      .btn--run {
+      }
+
+      /* ================= first-launch picker: copy of Welcome.tsx + .welcome styles in src/App.css ================= */
+      .welcome {
+        left: 80px;
+        top: 50%;
+        width: 560px;
+        padding: 24px 26px 20px;
+        border-radius: 24px;
+        background: #fffdf8;
+        color: #1e1b3a;
+        font-family: Fredoka, "Segoe UI", system-ui, sans-serif;
+        box-shadow: 0 30px 70px -20px rgba(30, 27, 58, 0.45), 0 0 0 1px rgba(30, 27, 58, 0.08);
+      }
+      .welcome__close {
+        position: absolute;
+        top: 16px;
+        right: 18px;
+        color: #8a87a3;
+        font-size: 18px;
+      }
+      .welcome h2 {
+        margin: 0 0 6px;
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .welcome__lead {
+        margin: 0 0 14px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: #5b5875;
+      }
+      .welcome__grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 10px 4px 8px;
+        border-radius: 16px;
+        background: #f6f3ee;
+      }
+      .tile__art {
+        height: 76px;
+        display: grid;
+        place-items: end center;
+      }
+      .tile__art img {
+        display: block;
+        width: 64px; /* MascotRig width={64} in Welcome.tsx */
+        height: auto;
+        max-height: 76px;
+        object-fit: contain;
+        object-position: bottom;
+      }
+      .tile__rig {
+        position: relative;
+        width: 64px;
+      }
+      .tile__rig svg {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        display: none !important; /* the captured SVGs carry React's inline display:block */
+      }
+      .tile__rig svg.is-on {
+        display: block !important;
+      }
+      .tile b {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .tile span {
+        font-size: 12px;
+        color: #8a87a3;
+      }
+      /* selected state: color-mix(accent 14%, white) + inset accent ring, as in App.css */
+      .tile--sal {
+        --a: #e66620;
+      }
+      .tile--iggy {
+        --a: #3aa469;
+      }
+      .tile--iggy img {
+        transform-origin: 50% 100%;
+      }
+      .welcome__hint {
+        margin: 14px 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #f1eef8;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: #45425e;
+      }
+      .welcome__kbd {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: 0 1px 0 rgba(30, 27, 58, 0.15), 0 0 0 1px rgba(30, 27, 58, 0.1);
+        font-weight: 600;
+      }
+      .welcome__go {
+        padding: 12px;
+        border-radius: 14px;
+        background: #1e1b3a;
+        color: #fff;
+        font-weight: 600;
+        font-size: 16px;
+        text-align: center;
+        box-shadow: 0 4px 0 #0d0b1f;
+      }
+
+      /* ================= cursor path, clicks, rings, caption ================= */
+      .cursor {
+      }
+      .ring--light {
+        border-color: #fff;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      /* the key label: readable at ~340px wide (30px ink on a light tint pill) */
+      .caption--big {
+        bottom: 10px;
+        padding: 9px 22px;
+        background: var(--tint);
+        color: var(--ink);
+        box-shadow: 0 0 0 2.5px var(--ink);
+        font: 800 30px/1.1 var(--body);
+        letter-spacing: -0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <!-- 1-2: browser + download -->
+      <div class="layer browser">
+        <div class="browser__tabs"><div class="browser__tab"><i></i>Releases · tab-muncher</div></div>
+        <div class="browser__url"><span>github.com/…/tab-muncher/releases</span></div>
+        <div class="rel"><h1>v0.1.0</h1><span class="badge">Latest</span></div>
+        <div class="assets-label">ASSETS</div>
+        <div class="row row--exe"><b>⊞</b>Tab.Muncher_0.1.0_x64-setup.exe<em>⬇</em></div>
+        <div class="row row--msi"><b>⊞</b>Tab.Muncher_0.1.0_x64_en-US.msi<em>⬇</em></div>
+        <div class="row row--zip"><b>▦</b>tab-muncher-extension.zip<em>⬇</em></div>
+        <div class="layer dl">
+          <small>DOWNLOADS</small>
+          <div class="dl__row">
+            <b></b>
+            <div class="dl__name">…x64-setup.exe<div class="dl__bar"><i></i></div></div>
+            <span class="dl__open">Open file</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer scrim"></div>
+
+      <!-- 3-4: unknown publisher prompt -->
+      <div class="layer smart">
+        <div class="smart__head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z" />
+            <path d="M12 8v5M12 16.5v.5" stroke-linecap="round" />
+          </svg>
+          Unknown publisher
+        </div>
+        <p>Windows paused this app because it isn’t recognised yet.</p>
+        <span class="more">More info</span>
+        <div class="details">
+          <div><span>App:</span> Tab.Muncher_0.1.0_x64-setup.exe</div>
+          <div><span>Publisher:</span> Unknown publisher</div>
+        </div>
+        <div class="btns">
+          <span class="btn btn--run">Run anyway</span>
+          <span class="btn">Don’t run</span>
+        </div>
+      </div>
+
+      <!-- 5: first-launch picker -->
+      <div class="layer welcome">
+        <span class="welcome__close">✕</span>
+        <h2>Pick your tab muncher</h2>
+        <p class="welcome__lead">
+          Your buddy perches on your active Chrome tab, chomps tabs as you close them, and gets nervous when you hoard too many.
+        </p>
+        <div class="welcome__grid">
+          <div class="tile tile--sal"><div class="tile__art tile__rig" data-rig="salamander"></div><b>Sal</b><span>Salamander</span></div>
+          <div class="tile"><div class="tile__art"><img src="../assets/narwhal.webp" alt="" /></div><b>Nori</b><span>Narwhal</span></div>
+          <div class="tile tile--iggy"><div class="tile__art tile__rig" data-rig="iguana"></div><b>Iggy</b><span>Iguana</span></div>
+          <div class="tile"><div class="tile__art"><img src="../assets/hermit-crab.webp" alt="" /></div><b>Shelly</b><span>Hermit crab</span></div>
+          <div class="tile"><div class="tile__art"><img src="../assets/baby-dragon.webp" alt="" /></div><b>Ember</b><span>Baby dragon</span></div>
+        </div>
+        <div class="welcome__hint">
+          <span class="welcome__kbd">Right-click</span> your mascot anytime to switch, toggle roaming, or see how many tabs it has eaten. The tray icon has the
+          same options.
+        </div>
+        <div class="welcome__go">Let’s go</div>
+      </div>
+
+      <!-- cursor, rings, caption -->
+      <div class="caption caption--big">Unknown publisher? Run anyway</div>
+      <div class="cursor">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 2.5v17.2l4.7-4.4 2.9 6.5 3.1-1.4-2.9-6.4h6.5L3 2.5Z" fill="#1c1a2e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+    <!-- lets shared/timeline.js wait for the art used inside the rig SVGs -->
+    <img src="../assets/iguana.webp" alt="" style="display: none" />
+    <img src="../assets/salamander.webp" alt="" style="display: none" />
+    <script src="../shared/timing.js"></script>
+    <script src="../shared/keys.js"></script>
+    <script src="../assets/rig-iguana.js"></script>
+    <script src="../assets/rig-salamander.js"></script>
+    <script src="../shared/timeline.js"></script>
+    <script src="./scene.js"></script>
+  </body>
+</html>

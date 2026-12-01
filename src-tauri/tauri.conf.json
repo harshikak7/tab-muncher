@@ -25,7 +25,9 @@
         "maximizable": false,
         "minimizable": false,
         "focusable": false,
-        "visible": false
+        "visible": false,
+        "backgroundThrottling": "disabled",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"
       }
     ],
     "security": {
@@ -41,6 +43,27 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "resources": {
+      "../chrome-extension/manifest.json": "chrome-extension/manifest.json",
+      "../chrome-extension/background.js": "chrome-extension/background.js",
+      "../chrome-extension/icons/": "chrome-extension/icons/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "compression": "lzma",
+        "languages": [
+          "English"
+        ],
+        "installMode": "currentUser"
+      },
+      "wix": {
+        "language": "en-US"
+      }
+    }
   }
 }

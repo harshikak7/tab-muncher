@@ -1,0 +1,551 @@
+<!doctype html>
+<!--
+  Step 4 clip: "Feed your tabs". 6s loop, 720x450.
+  Iggy is the app's real rig: poses captured from src/components/MascotRig.tsx into
+  ../assets/rig-iguana.js by `npm run rig` (no dev server needed to render this clip).
+  Motion replays munchOne() from src/components/Overlay.tsx; every time is in
+  ../shared/timing.js under "step-4" — retime there, not here.
+    close x -> Iggy lunges, bites, chews, counter ticks -> background tabs pile up to 8 ->
+    worried (brows + sweat) -> two more closes, two more chomps -> calm -> back to frame 0
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="poster" content="0" />
+    <title>Step 4 · Feed your tabs</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=block"
+    />
+    <link rel="stylesheet" href="../shared/scene.css" />
+    <style>
+      .browser {
+        left: 20px;
+        top: 16px;
+        width: 680px;
+        height: 418px;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: #fff;
+      }
+      .content {
+        position: absolute;
+        inset: 0;
+      }
+      /* stage coordinates: the strip spans y 17..83 */
+      .strip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 78px;
+        background: var(--tint);
+      }
+      .url {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 78px;
+        height: 44px;
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .url span {
+        display: block;
+        width: 260px;
+        height: 30px;
+        border-radius: 999px;
+        background: #f3efe6;
+      }
+      .tab {
+        position: absolute;
+        top: 20px; /* stage y 37 */
+        height: 50px;
+      }
+      .tab__in {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 100%;
+        padding: 0 6px 0 14px;
+        border-radius: 12px 12px 0 0;
+        font: 600 16px/1 var(--body);
+        color: #173a27;
+        transform-origin: 100% 50%;
+      }
+      .tab.is-active .tab__in {
+        background: #fff;
+        color: var(--ink);
+      }
+      .tab__t {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .tab__x {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        font: 700 17px/1 var(--body);
+        color: #173a27;
+      }
+      .tab__x.is-hot {
+        background: var(--strong);
+        color: #fff;
+      }
+      .plus {
+        position: absolute;
+        top: 29px;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font: 700 22px/1 var(--body);
+        color: #173a27;
+      }
+      .sk {
+        position: absolute;
+        left: 30px;
+        height: 12px;
+        border-radius: 99px;
+        background: #f0ede6;
+      }
+
+      /* the pet: translate = top-left of its box; inner scales/rotates around the bottom centre */
+      .pet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 10;
+      }
+      .pet__in {
+        position: relative;
+        transform-origin: 50% 100%;
+      }
+      .pet__in svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        /* !important: the captured SVGs carry React's inline display:block */
+        display: none !important;
+        overflow: visible;
+      }
+      .pet__in svg.is-on,
+      .pet__in svg.sweat {
+        display: block !important;
+      }
+
+      /* readable at ~340px wide: 30px+ ink on a light tint pill */
+      .bubble {
+        position: absolute;
+        z-index: 20;
+        top: 112px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: var(--tint);
+        box-shadow: 0 0 0 2.5px var(--ink);
+        color: var(--ink);
+        font: 800 30px/1 var(--body);
+        white-space: nowrap;
+        transform-origin: 50% 0;
+      }
+      .bubble::before {
+        content: "";
+        position: absolute;
+        top: -9px;
+        left: var(--nub, 50%);
+        width: 16px;
+        height: 16px;
+        margin-left: -8px;
+        background: var(--tint);
+        box-shadow: -2.5px -2.5px 0 0 var(--ink);
+        rotate: 45deg;
+      }
+
+      .counter,
+      .status {
+        position: absolute;
+        bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 64px;
+        padding: 0 24px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 0 0 2.5px var(--ink);
+        font: 800 26px/1 var(--body);
+      }
+      .counter {
+        left: 22px;
+      }
+      .counter b {
+        display: inline-block;
+        min-width: 30px;
+        font: 800 44px/1 var(--display);
+        color: var(--strong);
+        text-align: center;
+      }
+      .status {
+        right: 22px;
+      }
+      .status i {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .status.is-worried {
+        background: #fff4d6;
+      }
+      .status.is-worried i {
+        background: #e0a100;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="layer browser">
+        <div class="content">
+          <div class="strip"></div>
+          <div class="url"><span></span></div>
+          <div class="tabs"></div>
+          <div class="plus">+</div>
+          <div class="sk" style="top: 152px; width: 46%; height: 18px; background: var(--tint)"></div>
+          <div class="sk" style="top: 188px; width: 82%"></div>
+          <div class="sk" style="top: 212px; width: 64%"></div>
+          <div class="sk" style="top: 236px; width: 72%"></div>
+          <div class="counter">Tabs eaten <b>0</b></div>
+          <div class="status"><i></i><span>Happy</span></div>
+        </div>
+      </div>
+      <div class="pet"><div class="pet__in"></div></div>
+      <div class="bubble bubble--chomp">chomp!</div>
+      <div class="bubble bubble--worry">uh oh… so many tabs 😵‍💫</div>
+      <div class="cursor">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 2.5v17.2l4.7-4.4 2.9 6.5 3.1-1.4-2.9-6.4h6.5L3 2.5Z" fill="#1c1a2e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <!-- lets shared/timeline.js wait for the art used inside the rig SVGs -->
+      <img src="../assets/iguana.webp" alt="" style="display: none" />
+    </div>
+
+    <script src="../shared/timing.js"></script>
+    <script src="../shared/keys.js"></script>
+    <script src="../assets/rig-iguana.js"></script>
+    <script src="../shared/timeline.js"></script>
+    <script>
+      const B = TIMING["step-4"];
+      const C = B.CHOMP;
+      const k = Keys(B.T); // sets --T
+      const RIG = window.RIG.iguana;
+      const stage = document.querySelector(".stage");
+      const $ = (s) => document.querySelector(s);
+
+      /* ---------- geometry (stage px; browser content is offset by BX, BY) */
+      const BX = 21, BY = 17; // browser inner origin on the stage
+      const TAB_TOP = BY + 20, TAB_H = 50, TAB_BOTTOM = TAB_TOP + TAB_H;
+      const X0 = BX + 10, AVAIL = 600, GAP = 4, MAXW = 150, XS = 22, XR = 6;
+      const H = 68; // perched pet a bit taller than a tab, as in the app
+      const [bx, by, bw, bh] = RIG.meta.bbox;
+      const W = (H * bw) / bh;
+      const sc = W / bw;
+      const MOUTH = { x: (RIG.meta.lipCx - bx) * sc, y: (RIG.meta.lipY + RIG.meta.jaw * 0.22 - by) * sc };
+
+      /* ---------- tabs: 5 at the start, then background tabs pile up */
+      const TITLES = ["Inbox (47)", "Flights to Goa", "Untitled document", "Recipe for soup", "Lo-fi beats", "Pull request #42", "Q4 dashboard", "Weather this week", "Cafés nearby"];
+      const tabs = TITLES.slice(0, 5 + B.addCount).map((title, id) => ({
+        id,
+        title,
+        add: id < 5 ? -Infinity : B.addStart + (id - 5) * B.addGap,
+        remove: Infinity,
+        bite: null,
+      }));
+
+      /* ---------- munches (the app queues them: one finishes before the next starts) */
+      const FULL = C.ANTIC + C.HOP + C.BITE + C.HOLD + C.SHUT + 2 * (C.CHEW_OPEN + C.CHEW_SHUT) + C.BOUNCE_UP + C.BOUNCE_DOWN + C.SETTLE;
+      const last = tabs.length - 1;
+      const munches = [
+        { start: B.close1Click + 0.02, tab: 2, click: B.close1Click, back: true, say: "chomp" },
+        { start: B.close2Click + 0.02, tab: last, click: B.close2Click, back: false },
+        { tab: last - 1, click: B.close3Click, back: true },
+      ];
+      munches[2].start = Math.max(B.close3Click + 0.02, munches[1].start + FULL);
+      for (const m of munches) {
+        m.bite = m.start + C.ANTIC + C.HOP;
+        m.chewEnd = m.bite + C.BITE + C.HOLD + C.SHUT + 2 * (C.CHEW_OPEN + C.CHEW_SHUT);
+        m.end = m.start + FULL;
+        const t = tabs[m.tab];
+        t.bite = m.bite;
+        t.remove = m.bite + C.EAT;
+      }
+
+      const present = (t) => tabs.filter((x) => x.add <= t && t < x.remove);
+      const worriedAt = (t) => present(t).length >= 8;
+      const worryStart = tabs.find((x, i) => present(x.add).length >= 8 && x.add > 0)?.add ?? Infinity;
+
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const clamp01 = (p) => Math.min(1, Math.max(0, p));
+      const easeOut = (p) => 1 - (1 - p) * (1 - p);
+      const easeIn = (p) => p * p;
+      const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+      // cubic-bezier(0.3, 0, 0.15, 1): the app's hop curve (solved numerically)
+      const bez = (x1, y1, x2, y2) => (x) => {
+        let lo = 0, hi = 1, s = x;
+        for (let i = 0; i < 24; i++) {
+          s = (lo + hi) / 2;
+          const bx = 3 * x1 * s * (1 - s) ** 2 + 3 * x2 * s * s * (1 - s) + s ** 3;
+          if (bx < x) lo = s; else hi = s;
+        }
+        return 3 * y1 * s * (1 - s) ** 2 + 3 * y2 * s * s * (1 - s) + s ** 3;
+      };
+      const hopEase = bez(0.3, 0, 0.15, 1);
+
+      /** Tab positions at t, sliding over REFLOW after each open/close. */
+      const events = [...new Set(tabs.flatMap((x) => [x.add, x.remove]).filter(Number.isFinite))].sort((a, b) => a - b);
+      const instant = (t) => {
+        const list = present(t);
+        const n = list.length;
+        const w = Math.min(MAXW, (AVAIL - (n - 1) * GAP) / n);
+        const out = new Map();
+        list.forEach((x, i) => out.set(x.id, { left: X0 + i * (w + GAP), width: w }));
+        return out;
+      };
+      const layout = (t) => {
+        const L1 = instant(t);
+        const e = events.filter((v) => v <= t).pop();
+        if (e === undefined || t - e >= B.REFLOW) return L1;
+        const p = easeInOut((t - e) / B.REFLOW);
+        const L0 = instant(e - 1e-6);
+        const out = new Map();
+        for (const [id, b] of L1) {
+          const a = L0.get(id) ?? { left: b.left, width: 0 };
+          out.set(id, { left: lerp(a.left, b.left, p), width: lerp(a.width, b.width, p) });
+        }
+        return out;
+      };
+      const xCentre = (id, t) => {
+        const L = layout(t).get(id);
+        return { x: L.left + L.width - XR - XS / 2, y: TAB_TOP + TAB_H / 2 };
+      };
+      const perch = (t) => {
+        const L = layout(t).get(0);
+        return { x: L.left + L.width - XR - XS - 2 - W, y: TAB_BOTTOM + 2 - H };
+      };
+
+      /** Iggy at time t: position, mouth, rotation, scale, happy — replaying munchOne(). */
+      function pet(t) {
+        const base = { mouth: worriedAt(t) ? 0.2 : 0, rot: 0, scale: 1, happy: false };
+        for (const m of munches) if (t >= m.chewEnd && t < m.chewEnd + C.HAPPY) base.happy = true;
+        const m = munches.find((m) => t >= m.start && t < m.end + (m.back ? C.BACK : 0));
+        if (!m) return { ...perch(t), ...base };
+
+        const prev = munches[munches.indexOf(m) - 1];
+        const O = prev && !prev.back && m.start <= prev.end + 0.01 ? target(prev) : perch(m.start);
+        const P = target(m);
+        let pos = O, mouth = base.mouth, rot = 0, scale = 1;
+        let u = m.start;
+        const seg = (d) => [u, (u += d)];
+        const pr = ([a, b]) => clamp01((t - a) / (b - a));
+
+        const anti = seg(C.ANTIC), hop = seg(C.HOP), bite = seg(C.BITE), hold = seg(C.HOLD), shut = seg(C.SHUT);
+        const c1o = seg(C.CHEW_OPEN), c1s = seg(C.CHEW_SHUT), c2o = seg(C.CHEW_OPEN), c2s = seg(C.CHEW_SHUT);
+        const up = seg(C.BOUNCE_UP), down = seg(C.BOUNCE_DOWN), settle = seg(C.SETTLE), back = seg(C.BACK);
+
+        if (t < anti[1]) {
+          const p = pr(anti);
+          mouth = lerp(base.mouth, 0.4, p);
+          rot = lerp(0, -6, p);
+        } else if (t < hop[1]) {
+          const p = pr(hop);
+          const dist = Math.hypot(P.x - O.x, P.y - O.y);
+          const arc = Math.min(48, Math.max(8, dist * 0.12));
+          pos = { x: lerp(O.x, P.x, hopEase(p)), y: lerp(O.y, P.y, p) - arc * 4 * p * (1 - p) };
+          mouth = 0.4;
+          rot = -6;
+        } else {
+          pos = P;
+          if (t < bite[1]) {
+            const p = pr(bite);
+            mouth = lerp(0.4, 1, p); scale = lerp(1, 1.14, p); rot = lerp(-6, 7, p);
+          } else if (t < hold[1]) {
+            mouth = 1; scale = 1.14; rot = 7;
+          } else if (t < shut[1]) {
+            const p = pr(shut);
+            mouth = lerp(1, 0, p); scale = lerp(1.14, 0.94, p); rot = 7;
+          } else if (t < c2s[1]) {
+            const chew = [[c1o, 0, 0.6, 0.94, 1.05], [c1s, 0.6, 0, 1.05, 0.97], [c2o, 0, 0.42, 0.97, 1.05], [c2s, 0.42, 0, 1.05, 0.97]];
+            const [sg, m0, m1, s0, s1] = chew.find(([sg]) => t < sg[1]);
+            const p = pr(sg);
+            mouth = lerp(m0, m1, p); scale = lerp(s0, s1, p); rot = 7;
+          } else {
+            mouth = base.mouth;
+            const since = t - c2s[1];
+            rot = 7 * (1 - clamp01(since / 0.18));
+            const sp = clamp01(since / 0.35); // spring back to 1 (stiffness 420, damping 11 ≈ quick overshoot)
+            scale = 1 + (0.97 - 1) * Math.exp(-6 * sp) * Math.cos(9 * sp);
+            if (t < up[1]) pos = { x: P.x, y: P.y - 16 * easeOut(pr(up)) };
+            else if (t < down[1]) pos = { x: P.x, y: P.y - 16 * (1 - easeIn(pr(down))) };
+            else if (t >= settle[1] && m.back) {
+              const p = pr(back);
+              const Q = perch(t);
+              pos = { x: lerp(P.x, Q.x, hopEase(p)), y: lerp(P.y, Q.y, p) - 12 * 4 * p * (1 - p) };
+            }
+          }
+        }
+        return { ...pos, mouth, rot, scale, happy: base.happy };
+      }
+      function target(m) {
+        const c = xCentre(m.tab, m.bite);
+        return { x: c.x - MOUTH.x, y: c.y - MOUTH.y };
+      }
+
+      /* ---------- build DOM */
+      const tabsEl = $(".tabs");
+      const tabEls = tabs.map((x) => {
+        const el = document.createElement("div");
+        el.className = `tab${x.id === 0 ? " is-active" : ""}`;
+        el.innerHTML = `<div class="tab__in"><span class="tab__t">${x.title}</span><span class="tab__x">×</span></div>`;
+        tabsEl.appendChild(el);
+        return el;
+      });
+
+      const petEl = $(".pet");
+      const petIn = $(".pet__in");
+      petIn.style.width = `${W}px`;
+      petIn.style.height = `${H}px`;
+      const art = "../assets/iguana.webp";
+      const poseEls = {};
+      for (const [key, svg] of Object.entries(RIG.poses)) {
+        petIn.insertAdjacentHTML("beforeend", svg.replaceAll("__ART__", art));
+        const el = petIn.lastElementChild;
+        el.setAttribute("width", W);
+        el.setAttribute("height", H);
+        poseEls[key] = el;
+      }
+      petIn.insertAdjacentHTML(
+        "beforeend",
+        `<svg class="sweat" width="${W}" height="${H}" viewBox="${RIG.meta.viewBox}" style="overflow:visible">${RIG.sweat}</svg>`,
+      );
+      const sweatSvg = petIn.lastElementChild;
+      const drop = sweatSvg.querySelector("path");
+      const R = RIG.meta.sweatR;
+      const nearest = (v) => RIG.mouths.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+
+      const counterNum = $(".counter b");
+      const statusEl = $(".status");
+      const chompEl = $(".bubble--chomp");
+      const worryEl = $(".bubble--worry");
+
+      /* clicks: cursor path + rings, at the x positions those tabs have when clicked */
+      const REST = { x: 470, y: 250 };
+      const START = { x: 520, y: 260 };
+      const clickAt = munches.map((m) => {
+        const c = xCentre(m.tab, m.click);
+        return { t: m.click, x: c.x, y: c.y };
+      });
+      const cursorPts = [[0, START.x, START.y]];
+      for (const c of clickAt) {
+        cursorPts.push([c.t - B.LEAD, c.x, c.y], [c.t, c.x, c.y, true]);
+        k.ring(stage, c.x, c.y, c.t);
+      }
+      cursorPts.push([B.close3Click + 0.45, REST.x, REST.y], [B.resetStart, REST.x, REST.y], [B.resetEnd, START.x, START.y]);
+      k.cursor($(".cursor"), cursorPts);
+
+      // poster = munch 1, mouth wide open while the tab is still half there
+      document.querySelector('meta[name="poster"]').content = String(munches[0].bite + C.BITE * 0.9);
+
+      /* ---------- per-frame state */
+      const content = $(".content");
+      function frame(tReal) {
+        const mid = (B.resetStart + B.resetEnd) / 2;
+        let fade = 1;
+        if (tReal >= B.resetStart && tReal < mid) fade = 1 - (tReal - B.resetStart) / (mid - B.resetStart);
+        else if (tReal >= mid && tReal < B.resetEnd) fade = (tReal - mid) / (B.resetEnd - mid);
+        const t = tReal >= mid ? 0 : tReal; // after the dip, hold frame 0 until the loop wraps
+        content.style.opacity = fade;
+        petEl.style.opacity = fade;
+
+        // tabs
+        const L = layout(t);
+        let right = X0;
+        tabs.forEach((x, i) => {
+          const el = tabEls[i];
+          const b = L.get(x.id);
+          if (!b) return void (el.style.display = "none");
+          el.style.display = "block";
+          el.style.left = `${b.left - BX}px`;
+          el.style.width = `${b.width}px`;
+          right = Math.max(right, b.left + b.width);
+          const inner = el.firstElementChild;
+          const pop = x.add > 0 ? clamp01((t - x.add) / 0.15) : 1;
+          if (x.bite !== null && t >= x.bite) {
+            const p = clamp01((t - x.bite) / C.EAT);
+            inner.style.opacity = 1 - p;
+            inner.style.transform = `scale(${1 - 0.85 * p}, ${1 - 0.7 * p}) rotate(${-10 * p}deg)`;
+          } else {
+            inner.style.opacity = pop;
+            inner.style.transform = `translateY(${(1 - pop) * 8}px)`;
+          }
+          const hot = munches.some((m) => m.tab === x.id && t >= m.click - B.LEAD && t < m.click + 0.12);
+          inner.lastElementChild.classList.toggle("is-hot", hot);
+        });
+        $(".plus").style.left = `${right + 6 - BX}px`;
+
+        // pet
+        const s = pet(t);
+        petEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
+        petIn.style.transform = `rotate(${s.rot}deg) scale(${s.scale})`;
+        const worried = worriedAt(t);
+        const mood = (s.happy ? "happy" : "") + (s.happy && worried ? "-" : "") + (worried ? "worried" : "") || "plain";
+        const key = `${mood}-${Math.round(nearest(s.mouth) * 100)}`;
+        for (const [k2, el] of Object.entries(poseEls)) el.classList.toggle("is-on", k2 === key);
+        // sweat drop: the rig's 1.6s loop, opacity [0,1,1,0], y [-r,0,1.2r,2.4r], easeIn
+        if (worried) {
+          const q = easeIn((((t - worryStart) % 1.6) + 1.6) % 1.6 / 1.6);
+          const seg = Math.min(2, Math.floor(q * 3)), f = q * 3 - seg;
+          const ys = [-R, 0, 1.2 * R, 2.4 * R], os = [0, 1, 1, 0];
+          drop.setAttribute("transform", `translate(0 ${lerp(ys[seg], ys[seg + 1], f)})`);
+          drop.style.opacity = lerp(os[seg], os[seg + 1], f);
+        } else drop.style.opacity = 0;
+
+        // counter ticks at each bite, with a pop
+        const done = munches.filter((m) => t >= m.bite + B.tickAfterBite);
+        counterNum.textContent = done.length;
+        const since = done.length ? t - (done[done.length - 1].bite + B.tickAfterBite) : 9;
+        const pop = since < 0.3 ? 1 + 0.45 * Math.sin((since / 0.3) * Math.PI) : 1;
+        counterNum.style.transform = `scale(${pop})`;
+
+        // status pill
+        statusEl.classList.toggle("is-worried", worried);
+        statusEl.lastElementChild.textContent = worried ? "Stuffed" : "Happy";
+
+        // bubbles under the pet (the app replaces one line with the next)
+        const centreX = s.x + W / 2;
+        const bubble = (el, from, dur) => {
+          const on = t >= from && t < from + dur;
+          el.style.opacity = on ? fade : 0;
+          if (!on) return;
+          const w = el.offsetWidth;
+          const left = Math.min(720 - 16 - w, Math.max(16, centreX - w / 2));
+          el.style.left = `${left}px`;
+          el.style.setProperty("--nub", `${Math.min(w - 24, Math.max(24, centreX - left))}px`);
+          const p = clamp01((t - from) / 0.15);
+          el.style.transform = `scale(${0.6 + 0.4 * easeOut(p)})`;
+        };
+        const m1 = munches[0];
+        bubble(chompEl, m1.chewEnd, Math.min(B.chompBubble, worryStart - m1.chewEnd));
+        bubble(worryEl, worryStart, B.worryBubble);
+      }
+      window.__onFrame(frame);
+    </script>
+  </body>
+</html>

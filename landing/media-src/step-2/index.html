@@ -1,0 +1,438 @@
+<!doctype html>
+<!--
+  Step 2 clip: "Get the extension". 5s loop, 720x450.
+    0.0–0.9  Releases page, click tab-muncher-extension.zip, download bubble fills (click at 12%)
+    0.9–1.8  browser fades into the Downloads folder, the zip is highlighted
+    1.8–2.7  right-click the zip (36%), hover "Extract All…", click it (54%)
+    2.7–4.4  folder "tab-muncher-extension" pops in + caption "Keep this folder somewhere permanent"
+    4.4–5.0  Downloads fades out (88–93%), Releases page fades back in (93–99%) = frame 0
+  Keyframe % = seconds / 5 * 100. Open this file in a browser to watch it loop live.
+  The folder name must stay exactly "tab-muncher-extension" (Step 3 selects it).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="poster" content="3.8" />
+    <title>Step 2 · Get the extension</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=block"
+    />
+    <link rel="stylesheet" href="../shared/scene.css" />
+    <style>
+      /* ================= browser on the Releases page (same as step 1) ================= */
+      .browser {
+        left: 20px;
+        top: 16px;
+        width: 680px;
+        height: 418px;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: #fff;
+        animation-name: browser;
+      }
+      @keyframes browser {
+        0%, 17.5% { opacity: 1; }
+        20%, 93% { opacity: 0; }
+        99%, 100% { opacity: 1; }
+      }
+      .browser__tabs {
+        height: 40px;
+        padding: 8px 10px 0;
+        background: #f3efe6;
+      }
+      .browser__tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 250px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 10px 10px 0 0;
+        background: #fff;
+        font: 600 15px/1 var(--body);
+      }
+      .browser__tab i {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: var(--ink);
+      }
+      .browser__url {
+        height: 42px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .browser__url span {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: #f3efe6;
+        font: 500 14px/1 var(--mono);
+        color: var(--ink-2);
+      }
+      .rel {
+        position: absolute;
+        left: 28px;
+        top: 100px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .rel h1 {
+        margin: 0;
+        font: 800 36px/1 var(--display);
+        letter-spacing: -0.03em;
+      }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--tint);
+        color: var(--strong);
+        font: 700 14px/1 var(--body);
+      }
+      .assets-label {
+        position: absolute;
+        left: 28px;
+        top: 146px;
+        font: 500 13px/1 var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--ink-2);
+      }
+      .row {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 14px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        font: 500 17px/1 var(--mono);
+      }
+      .row b {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: #f3efe6;
+        font: 700 13px/1 var(--body);
+      }
+      .row em {
+        margin-left: auto;
+        font: 700 18px/1 var(--body);
+        font-style: normal;
+        color: var(--ink-2);
+      }
+      .row--exe { top: 168px; }
+      .row--msi { top: 224px; }
+      .row--zip {
+        top: 280px;
+        animation-name: rowHover;
+      }
+      @keyframes rowHover {
+        0%, 7% { background: #fff; border-color: var(--rule); }
+        9%, 18% { background: var(--tint); border-color: var(--accent); }
+        22%, 100% { background: #fff; border-color: var(--rule); }
+      }
+
+      /* download bubble */
+      .dl {
+        right: 14px;
+        top: 46px;
+        width: 300px;
+        padding: 12px 14px 14px;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: var(--paper);
+        box-shadow: 0 10px 24px -14px rgba(28, 26, 46, 0.45);
+        animation-name: dl;
+      }
+      @keyframes dl {
+        0%, 12.5% { opacity: 0; translate: 0 -8px; }
+        14.5%, 21% { opacity: 1; translate: 0 0; }
+        22%, 100% { opacity: 0; translate: 0 0; }
+      }
+      .dl small {
+        display: block;
+        margin-bottom: 8px;
+        font: 500 12px/1 var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--ink-2);
+      }
+      .dl__row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 600 15px/1.2 var(--body);
+      }
+      .dl__row b {
+        width: 22px;
+        height: 26px;
+        border-radius: 4px;
+        background: var(--ink);
+      }
+      .dl__name {
+        flex: 1;
+        min-width: 0;
+      }
+      .dl__bar {
+        height: 6px;
+        margin-top: 6px;
+        border-radius: 99px;
+        background: #ece7db;
+        overflow: hidden;
+      }
+      .dl__bar i {
+        display: block;
+        height: 100%;
+        background: var(--strong);
+        animation-name: fill;
+      }
+      @keyframes fill {
+        0%, 14.5% { width: 0; }
+        18%, 99.9% { width: 100%; }
+        100% { width: 0; }
+      }
+
+      /* ================= Downloads folder (simplified file manager, brand style) ================= */
+      .files {
+        left: 30px;
+        top: 22px;
+        width: 660px;
+        height: 406px;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: #fff;
+        animation-name: files;
+      }
+      @keyframes files {
+        0%, 19.5% { opacity: 0; scale: 0.97; }
+        22.5%, 88% { opacity: 1; scale: 1; }
+        93%, 100% { opacity: 0; scale: 0.98; }
+      }
+      .files__bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 64px;
+        padding: 0 22px;
+        border-bottom: 1px solid var(--rule);
+        background: #f3efe6;
+      }
+      .files__bar h1 {
+        margin: 0;
+        font: 800 28px/1 var(--display);
+        letter-spacing: -0.03em;
+      }
+      .files__bar span {
+        margin-left: auto;
+        font: 500 14px/1 var(--mono);
+        color: var(--ink-2);
+      }
+      .item {
+        position: absolute;
+        top: 96px;
+        width: 150px;
+        padding: 10px 8px 12px;
+        border-radius: 14px;
+        text-align: center;
+        font: 600 17px/1.2 var(--body);
+      }
+      .item svg {
+        display: block;
+        width: 84px;
+        height: 72px;
+        margin: 0 auto 10px;
+      }
+      .item--zip {
+        left: 30px;
+        animation-name: zipSel;
+      }
+      @keyframes zipSel {
+        0%, 23% { background: transparent; box-shadow: none; }
+        26%, 55% { background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); }
+        57%, 100% { background: transparent; box-shadow: none; }
+      }
+      .item--folder {
+        left: 190px;
+        transform-origin: 50% 70%;
+        animation-name: folderIn;
+      }
+      @keyframes folderIn {
+        0%, 55% { opacity: 0; scale: 0.4; background: transparent; box-shadow: none; }
+        58.5% { opacity: 1; scale: 1.08; background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); }
+        61%, 88% { opacity: 1; scale: 1; background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); }
+        93%, 100% { opacity: 0; scale: 1; background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); }
+      }
+      .item--old {
+        opacity: 0.45;
+      }
+      .item--notes { left: 350px; }
+      .item--photo { left: 490px; }
+
+      /* right-click menu */
+      .menu {
+        left: 105px;
+        top: 142px;
+        width: 220px;
+        padding: 6px;
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        background: var(--paper);
+        box-shadow: 0 14px 30px -14px rgba(28, 26, 46, 0.5);
+        font: 600 19px/1 var(--body);
+        transform-origin: 0 0;
+        animation-name: menu;
+      }
+      @keyframes menu {
+        0%, 36% { opacity: 0; scale: 0.92; }
+        38%, 54.5% { opacity: 1; scale: 1; }
+        56%, 100% { opacity: 0; scale: 1; }
+      }
+      .menu div {
+        display: flex;
+        align-items: center;
+        height: 42px;
+        padding: 0 12px;
+        border-radius: 8px;
+      }
+      .menu .menu__x {
+        animation-name: menuHover;
+      }
+      @keyframes menuHover {
+        0%, 44% { background: transparent; }
+        46%, 100% { background: var(--tint); }
+      }
+      .menu hr {
+        margin: 4px 6px;
+        border: 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      /* ================= cursor path, clicks, rings, caption ================= */
+      .cursor {
+        animation-name: cursor;
+        animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+      }
+      @keyframes cursor {
+        0% { translate: 600px 400px; scale: 1; }
+        9% { translate: 250px 321px; scale: 1; }
+        12% { translate: 250px 321px; scale: 0.85; }
+        13.5%, 20% { translate: 250px 321px; scale: 1; }
+        33% { translate: 136px 165px; scale: 1; }
+        36% { translate: 136px 165px; scale: 0.85; }
+        37.5%, 40% { translate: 136px 165px; scale: 1; }
+        50% { translate: 200px 234px; scale: 1; }
+        54% { translate: 200px 234px; scale: 0.85; }
+        55.5%, 60% { translate: 200px 234px; scale: 1; }
+        68%, 88% { translate: 330px 250px; scale: 1; }
+        100% { translate: 600px 400px; scale: 1; }
+      }
+      .ring--1 { left: 250px; top: 321px; animation-name: ring1; }
+      .ring--2 { left: 136px; top: 165px; animation-name: ring2; }
+      .ring--3 { left: 200px; top: 234px; animation-name: ring3; }
+      @keyframes ring1 { 0%, 11.9% { opacity: 0; scale: 0.4; } 12% { opacity: 0.95; scale: 0.4; } 18%, 100% { opacity: 0; scale: 1.5; } }
+      @keyframes ring2 { 0%, 35.9% { opacity: 0; scale: 0.4; } 36% { opacity: 0.95; scale: 0.4; } 42%, 100% { opacity: 0; scale: 1.5; } }
+      @keyframes ring3 { 0%, 53.9% { opacity: 0; scale: 0.4; } 54% { opacity: 0.95; scale: 0.4; } 60%, 100% { opacity: 0; scale: 1.5; } }
+
+      /* big caption: readable at ~340px wide (about 15px effective) */
+      .caption--big {
+        bottom: 26px;
+        padding: 12px 26px;
+        background: var(--tint);
+        color: var(--ink);
+        box-shadow: 0 0 0 2.5px var(--ink);
+        font: 800 32px/1.1 var(--body);
+        letter-spacing: -0.01em;
+        animation-name: caption;
+      }
+      @keyframes caption {
+        0%, 63% { opacity: 0; translate: -50% 10px; }
+        66%, 88% { opacity: 1; translate: -50% 0; }
+        92%, 100% { opacity: 0; translate: -50% 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <!-- 1: browser + download -->
+      <div class="layer browser">
+        <div class="browser__tabs"><div class="browser__tab"><i></i>Releases · tab-muncher</div></div>
+        <div class="browser__url"><span>github.com/…/tab-muncher/releases</span></div>
+        <div class="rel"><h1>v0.1.0</h1><span class="badge">Latest</span></div>
+        <div class="assets-label">ASSETS</div>
+        <div class="row row--exe"><b>⊞</b>Tab.Muncher_0.1.0_x64-setup.exe<em>⬇</em></div>
+        <div class="row row--msi"><b>⊞</b>Tab.Muncher_0.1.0_x64_en-US.msi<em>⬇</em></div>
+        <div class="row row--zip"><b>▦</b>tab-muncher-extension.zip<em>⬇</em></div>
+        <div class="layer dl">
+          <small>DOWNLOADS</small>
+          <div class="dl__row">
+            <b></b>
+            <div class="dl__name">tab-muncher-extension.zip<div class="dl__bar"><i></i></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-4: Downloads folder -->
+      <div class="layer files">
+        <div class="files__bar"><h1>Downloads</h1><span>This PC › Downloads</span></div>
+        <div class="item item--zip">
+          <svg viewBox="0 0 84 72" aria-hidden="true">
+            <rect x="14" y="4" width="56" height="64" rx="8" fill="#fde8d6" stroke="#1c1a2e" stroke-width="2.5" />
+            <path d="M42 4v28" stroke="#1c1a2e" stroke-width="2.5" stroke-dasharray="4 4" />
+            <rect x="34" y="32" width="16" height="14" rx="3" fill="#1c1a2e" />
+          </svg>
+          tab-muncher-extension.zip
+        </div>
+        <div class="item item--folder">
+          <svg viewBox="0 0 84 72" aria-hidden="true">
+            <path d="M6 14a6 6 0 0 1 6-6h20l8 8h32a6 6 0 0 1 6 6v38a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V14Z" fill="#f5c84c" stroke="#1c1a2e" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M6 26h72" stroke="#1c1a2e" stroke-width="2.5" />
+          </svg>
+          tab-muncher-extension
+        </div>
+        <div class="item item--old item--notes">
+          <svg viewBox="0 0 84 72" aria-hidden="true">
+            <rect x="18" y="4" width="48" height="64" rx="8" fill="#fff" stroke="#1c1a2e" stroke-width="2.5" />
+            <path d="M28 24h28M28 34h28M28 44h18" stroke="#1c1a2e" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+          notes.txt
+        </div>
+        <div class="item item--old item--photo">
+          <svg viewBox="0 0 84 72" aria-hidden="true">
+            <rect x="10" y="10" width="64" height="52" rx="8" fill="#e2eff3" stroke="#1c1a2e" stroke-width="2.5" />
+            <path d="M16 54l16-18 12 12 8-8 16 14" fill="none" stroke="#1c1a2e" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+          photo.png
+        </div>
+        <div class="layer menu">
+          <div>Open</div>
+          <div class="menu__x">Extract All…</div>
+          <hr />
+          <div>Copy</div>
+          <div>Delete</div>
+        </div>
+      </div>
+
+      <!-- cursor, rings, caption -->
+      <span class="ring ring--1"></span>
+      <span class="ring ring--2"></span>
+      <span class="ring ring--3"></span>
+      <div class="caption caption--big">Keep this folder somewhere permanent</div>
+      <div class="cursor">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 2.5v17.2l4.7-4.4 2.9 6.5 3.1-1.4-2.9-6.4h6.5L3 2.5Z" fill="#1c1a2e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+    <script src="../shared/timeline.js"></script>
+  </body>
+</html>

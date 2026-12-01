@@ -1,0 +1,102 @@
+/* Shared look for every step clip: landing-page brand tokens, a 720x450 stage, cursor + click ring.
+   Scenes animate with keyframes on one loop: `animation: name var(--T) linear infinite`. */
+:root {
+  --T: 5s;
+  --base: #faf6ee;
+  --paper: #fffdf8;
+  --ink: #1c1a2e;
+  --ink-2: #4b4960;
+  --rule: rgba(28, 26, 46, 0.16);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* Iggy theme (matches landing/theme.ts) */
+  --tint: #eef3da;
+  --accent: #3aa469;
+  --strong: #24744a;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: #d9d4c7;
+}
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  font: 400 16px/1.4 var(--body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.is-render body {
+  display: block;
+  min-height: 0;
+}
+.stage {
+  position: relative;
+  width: 720px;
+  height: 450px;
+  overflow: hidden;
+  background: var(--base);
+  background-image: radial-gradient(rgba(28, 26, 46, 0.07) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+.stage * {
+  animation-duration: var(--T);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.layer {
+  position: absolute;
+}
+
+/* ---------- cursor: the tip of the arrow sits at the element's origin */
+.cursor {
+  position: absolute;
+  /* shift so the arrow's tip (not the box corner) lands on the target */
+  left: -4px;
+  top: -3px;
+  z-index: 100;
+  width: 30px;
+  height: 30px;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 2px 2px rgba(28, 26, 46, 0.25));
+}
+.cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- click ring: place with left/top at the click point */
+.ring {
+  position: absolute;
+  z-index: 99;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 0;
+}
+
+/* ---------- small caption pill (max 1-2 per clip) */
+.caption {
+  position: absolute;
+  z-index: 90;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 19px/1.2 var(--body);
+  white-space: nowrap;
+  opacity: 0;
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<!--
+  Rig capture page. Served by the landing dev server (npm run dev:landing) at
+  /media-src/rig-capture/index.html?m=iguana. It renders the app's real MascotRig
+  (src/components/MascotRig.tsx, imported read-only) in every pose the clips need and exposes
+  the SVG markup on window.__rig. `npm --prefix landing/media-src run rig` saves that to assets/.
+  Not part of the production build (vite.landing.config.ts only builds landing/index.html).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rig capture</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./capture.tsx"></script>
+  </body>
+</html>

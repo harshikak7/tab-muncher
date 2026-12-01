@@ -1,0 +1,562 @@
+<!doctype html>
+<!--
+  Step 3 clip: "Load it unpacked". 5s loop, 720x450.
+  All beat times live in ../shared/timing.js under "step-3" — retime there, not here.
+    Developer mode ON -> developer toolbar -> Load unpacked -> folder picker
+    (select tab-muncher-extension, Select Folder) -> Tab Muncher Bridge card, toggle ON -> back to frame 0
+  Colours are brand, except the toggles use Chrome's own blue so people recognise them.
+  Open this file in a browser to watch it loop live.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="poster" content="4.15" />
+    <title>Step 3 · Load it unpacked</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=block"
+    />
+    <link rel="stylesheet" href="../shared/scene.css" />
+    <style>
+      :root {
+        --chrome-blue: #1a73e8;
+      }
+      /* ================= browser ================= */
+      .browser {
+        left: 20px;
+        top: 16px;
+        width: 680px;
+        height: 418px;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: #f6f3ec;
+      }
+      .browser__tabs {
+        height: 40px;
+        padding: 8px 10px 0;
+        background: #ebe6da;
+      }
+      .browser__tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 210px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 10px 10px 0 0;
+        background: #fff;
+        font: 600 15px/1 var(--body);
+      }
+      .browser__tab i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2.5px solid var(--ink);
+      }
+      .browser__url {
+        height: 42px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--rule);
+        background: #fff;
+      }
+      .browser__url span {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: #f3efe6;
+        font: 500 15px/1 var(--mono);
+        color: var(--ink);
+      }
+
+      /* chrome://extensions header: title left, Developer mode right */
+      .ext-head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 82px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--rule);
+        background: #fff;
+      }
+      .ext-head h1 {
+        margin: 0;
+        font: 800 26px/1 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .ext-head .search {
+        width: 200px;
+        height: 34px;
+        margin-left: 24px;
+        border-radius: 999px;
+        background: #f3efe6;
+      }
+      .dev {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
+        font: 700 17px/1 var(--body);
+      }
+      .toggle {
+        position: relative;
+        width: 46px;
+        height: 26px;
+        border-radius: 999px;
+        background: #c9c4b8;
+      }
+      .toggle i {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(28, 26, 46, 0.3);
+      }
+      .toggle--on {
+        background: var(--chrome-blue);
+      }
+      .toggle--on i {
+        left: 23px;
+      }
+
+      /* developer toolbar (appears with Developer mode) */
+      .devbar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 146px;
+        height: 54px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--rule);
+        background: #fff;
+      }
+      .tbtn {
+        display: grid;
+        place-items: center;
+        height: 36px;
+        padding: 0 16px;
+        border: 1.5px solid var(--rule);
+        border-radius: 8px;
+        background: #fff;
+        font: 700 16px/1 var(--body);
+      }
+
+      /* extension cards */
+      .card {
+        position: absolute;
+        top: 222px;
+        width: 304px;
+        height: 166px;
+        padding: 16px;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: #fff;
+      }
+      .card--ghost {
+        left: 24px;
+      }
+      .card--ghost .ph {
+        height: 12px;
+        margin-bottom: 10px;
+        border-radius: 99px;
+        background: #ece7db;
+      }
+      .card--new {
+        left: 344px;
+        transform-origin: 50% 60%;
+      }
+      .card__top {
+        display: flex;
+        gap: 12px;
+      }
+      .card__top img {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+      }
+      .card__name {
+        font: 800 19px/1.15 var(--body);
+      }
+      .card__ver {
+        margin-left: 6px;
+        font: 500 14px/1 var(--mono);
+        color: var(--ink-2);
+      }
+      .card__desc {
+        margin: 10px 0 0;
+        font: 400 14px/1.35 var(--body);
+        color: var(--ink-2);
+      }
+      .card__foot {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card__foot span {
+        padding: 6px 10px;
+        border: 1.5px solid var(--rule);
+        border-radius: 8px;
+        font: 700 14px/1 var(--body);
+      }
+      .card__foot .toggle {
+        margin-left: auto;
+      }
+      /* only Developer mode uses Chrome blue; the card's own toggle stays brand green */
+      .card__foot .toggle--on {
+        background: var(--strong);
+      }
+
+      /* ================= folder picker (simplified, brand style) ================= */
+      .scrim {
+        inset: 0;
+        background: rgba(28, 26, 46, 0.4);
+      }
+      .picker {
+        left: 120px;
+        top: 62px;
+        width: 480px;
+        height: 330px;
+        padding: 20px 22px;
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: 0 24px 50px -20px rgba(28, 26, 46, 0.55);
+      }
+      .picker h2 {
+        margin: 0;
+        font: 800 22px/1.1 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .picker__path {
+        margin: 8px 0 14px;
+        font: 500 14px/1 var(--mono);
+        color: var(--ink-2);
+      }
+      .frow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 48px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font: 700 18px/1 var(--body);
+      }
+      .frow svg {
+        width: 30px;
+        height: 26px;
+      }
+      .frow--dim {
+        opacity: 0.45;
+      }
+      .picker__foot {
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 20px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+      }
+      .picker__field {
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 74px;
+        height: 40px;
+        padding: 0 12px;
+        border: 1.5px solid var(--rule);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        font: 500 16px/1 var(--mono);
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .picker__field b {
+        font-weight: 500;
+      }
+      .pbtn {
+        display: grid;
+        place-items: center;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font: 700 16px/1 var(--body);
+        white-space: nowrap;
+      }
+      .pbtn--go {
+        background: var(--ink);
+        color: #fff;
+      }
+      .pbtn--cancel {
+        border: 1.5px solid var(--rule);
+      }
+
+      /* ================= numbered labels: readable at ~340px wide ================= */
+      .tag {
+        position: absolute;
+        z-index: 95;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 20px 9px 10px;
+        border-radius: 999px;
+        background: var(--tint);
+        color: var(--ink);
+        box-shadow: 0 0 0 2.5px var(--ink);
+        font: 800 30px/1 var(--body);
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .tag b {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: #fff;
+        font-size: 24px;
+      }
+      .tag--dev {
+        right: 30px;
+        top: 176px;
+      }
+      .tag--load {
+        left: 36px;
+        top: 236px;
+      }
+      /* little pointer nub towards the target */
+      .tag::before {
+        content: "";
+        position: absolute;
+        top: -9px;
+        width: 16px;
+        height: 16px;
+        background: var(--tint);
+        box-shadow: -2.5px -2.5px 0 0 var(--ink);
+        rotate: 45deg;
+      }
+      .tag--dev::before {
+        right: 28px;
+      }
+      .tag--load::before {
+        left: 54px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="layer browser">
+        <div class="browser__tabs"><div class="browser__tab"><i></i>Extensions</div></div>
+        <div class="browser__url"><span>chrome://extensions</span></div>
+
+        <div class="ext-head">
+          <h1>Extensions</h1>
+          <div class="search"></div>
+          <div class="dev">
+            Developer mode
+            <span class="toggle toggle--dev"><i></i></span>
+          </div>
+        </div>
+
+        <div class="devbar">
+          <span class="tbtn tbtn--load">Load unpacked</span>
+          <span class="tbtn">Pack extension</span>
+          <span class="tbtn">Update</span>
+        </div>
+
+        <div class="card card--ghost">
+          <div class="ph" style="width: 55%"></div>
+          <div class="ph" style="width: 90%"></div>
+          <div class="ph" style="width: 70%"></div>
+        </div>
+
+        <div class="card card--new">
+          <div class="card__top">
+            <img src="../assets/extension-icon.png" alt="" />
+            <div>
+              <div class="card__name">Tab Muncher Bridge</div>
+              <span class="card__ver" style="margin: 0">0.1.0</span>
+            </div>
+          </div>
+          <p class="card__desc">Streams tab activity to the Tab Muncher desktop mascot on this computer.</p>
+          <div class="card__foot">
+            <span>Details</span>
+            <span>Remove</span>
+            <span class="toggle toggle--on"><i></i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer scrim"></div>
+      <div class="layer picker">
+        <h2>Select the extension directory</h2>
+        <div class="picker__path">This PC › Downloads</div>
+        <div class="frow frow--target">
+          <svg viewBox="0 0 30 26" aria-hidden="true">
+            <path d="M2 5a3 3 0 0 1 3-3h7l3 3h10a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5Z" fill="#f5c84c" stroke="#1c1a2e" stroke-width="2" />
+          </svg>
+          tab-muncher-extension
+        </div>
+        <div class="frow frow--dim">
+          <svg viewBox="0 0 30 26" aria-hidden="true">
+            <path d="M2 5a3 3 0 0 1 3-3h7l3 3h10a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5Z" fill="#f5c84c" stroke="#1c1a2e" stroke-width="2" />
+          </svg>
+          Screenshots
+        </div>
+        <div class="picker__field">Folder:&nbsp;<b class="picker__name">tab-muncher-extension</b></div>
+        <div class="picker__foot">
+          <span class="pbtn pbtn--go">Select Folder</span>
+          <span class="pbtn pbtn--cancel">Cancel</span>
+        </div>
+      </div>
+
+      <div class="tag tag--dev"><b>1</b>Developer mode</div>
+      <div class="tag tag--load"><b>2</b>Load unpacked</div>
+
+      <div class="cursor">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 2.5v17.2l4.7-4.4 2.9 6.5 3.1-1.4-2.9-6.4h6.5L3 2.5Z" fill="#1c1a2e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <script src="../shared/timing.js"></script>
+    <script src="../shared/keys.js"></script>
+    <script>
+      const B = TIMING["step-3"];
+      const k = Keys(B.T);
+      const stage = document.querySelector(".stage");
+      const { LEAD, MOVE, FADE } = B;
+
+      // click targets (stage px)
+      const P = {
+        start: [560, 424],
+        dev: [652, 131],
+        load: [118, 190],
+        folder: [290, 167],
+        select: [418, 351],
+        rest: [560, 424],
+      };
+
+      /* 1. Developer mode toggle flips to Chrome blue, eases back off at the reset */
+      const OFF = { backgroundColor: "#c9c4b8" };
+      const ON = { backgroundColor: "#1a73e8" };
+      k(".toggle--dev", [
+        [B.devClick, OFF],
+        [B.toggleFlip, ON],
+        [B.resetStart + 0.1, ON],
+        [B.resetEnd, OFF],
+      ]);
+      k(".toggle--dev i", [
+        [B.devClick, { left: "3px" }],
+        [B.toggleFlip, { left: "23px", easing: "linear" }],
+        [B.resetStart + 0.1, { left: "23px" }],
+        [B.resetEnd, { left: "3px" }],
+      ]);
+      k.show(".tag--dev", B.devLabelIn, B.devLabelOut, FADE, { translate: "0 8px" }, { translate: "0 0" });
+
+      /* developer toolbar slides in under the header; cards move down to make room */
+      k(".devbar", [
+        [0, { opacity: 0, translate: "0 -20px" }],
+        [B.toolbarIn, { opacity: 0, translate: "0 -20px" }],
+        [B.toolbarIn + 0.25, { opacity: 1, translate: "0 0" }],
+        [B.resetStart + 0.05, { opacity: 1, translate: "0 0" }],
+        [B.resetEnd - 0.05, { opacity: 0, translate: "0 -20px" }],
+      ]);
+      k(".card--ghost", [
+        [B.toolbarIn, { translate: "0 -54px" }],
+        [B.toolbarIn + 0.25, { translate: "0 0" }],
+        [B.resetStart + 0.05, { translate: "0 0" }],
+        [B.resetEnd - 0.05, { translate: "0 -54px" }],
+      ]);
+
+      /* 2. Load unpacked: highlight, then pressed */
+      k(".tbtn--load", [
+        [B.loadLabelIn, { borderColor: "rgba(28,26,46,0.16)", boxShadow: "0 0 0 0 rgba(58,164,105,0)", backgroundColor: "#fff" }],
+        [B.loadLabelIn + 0.2, { borderColor: "#3aa469", boxShadow: "0 0 0 5px rgba(58,164,105,0.3)", backgroundColor: "#eef3da" }],
+        [B.loadClick + 0.25, { borderColor: "#3aa469", boxShadow: "0 0 0 5px rgba(58,164,105,0.3)", backgroundColor: "#eef3da" }],
+        [B.loadClick + 0.4, { borderColor: "rgba(28,26,46,0.16)", boxShadow: "0 0 0 0 rgba(58,164,105,0)", backgroundColor: "#fff" }],
+      ]);
+      k.show(".tag--load", B.loadLabelIn, B.loadLabelOut, FADE, { translate: "0 8px" }, { translate: "0 0" });
+
+      /* 3. folder picker */
+      k.show(".scrim", B.pickerIn, B.pickerOut, 0.15);
+      k.show(".picker", B.pickerIn, B.pickerOut, 0.15, { scale: "0.96" }, { scale: "1" });
+      k(".frow--target", [
+        [B.folderClick, { backgroundColor: "rgba(238,243,218,0)", boxShadow: "inset 0 0 0 0 #3aa469" }],
+        [B.folderClick + 0.05, { backgroundColor: "#eef3da", boxShadow: "inset 0 0 0 2px #3aa469" }],
+      ]);
+      k(".picker__name", [
+        [B.folderClick, { opacity: 0 }],
+        [B.folderClick + 0.05, { opacity: 1 }],
+      ]);
+      k(".pbtn--go", [
+        [B.folderClick + 0.15, { boxShadow: "0 0 0 0 rgba(58,164,105,0)" }],
+        [B.folderClick + 0.3, { boxShadow: "0 0 0 5px rgba(58,164,105,0.35)" }],
+      ]);
+
+      /* 4. the new card pops in with its toggle ON */
+      k(".card--new", [
+        [0, { opacity: 0, scale: "0.85", boxShadow: "0 0 0 0 rgba(58,164,105,0)" }],
+        [B.cardIn, { opacity: 0, scale: "0.85", boxShadow: "0 0 0 0 rgba(58,164,105,0)" }],
+        [B.cardIn + 0.22, { opacity: 1, scale: "1.04", boxShadow: "0 0 0 6px rgba(58,164,105,0.35)" }],
+        [B.cardIn + 0.4, { opacity: 1, scale: "1", boxShadow: "0 0 0 4px rgba(58,164,105,0.3)" }],
+        [B.resetStart, { opacity: 1, scale: "1", boxShadow: "0 0 0 4px rgba(58,164,105,0.3)" }],
+        [B.resetStart + FADE, { opacity: 0, scale: "1", boxShadow: "0 0 0 0 rgba(58,164,105,0)" }],
+      ]);
+
+      /* cursor + rings */
+      const at = (t, p, click) => [t, p[0], p[1], click];
+      k.cursor(document.querySelector(".cursor"), [
+        at(0, P.start),
+        at(B.devClick - LEAD, P.dev),
+        at(B.devClick, P.dev, true),
+        at(B.loadLabelIn + 0.1, P.dev),
+        at(B.loadClick - LEAD, P.load),
+        at(B.loadClick, P.load, true),
+        at(B.pickerIn + 0.1, P.load),
+        at(B.folderClick - LEAD, P.folder),
+        at(B.folderClick, P.folder, true),
+        at(B.selectClick - LEAD, P.select),
+        at(B.selectClick, P.select, true),
+        at(B.selectClick + 0.15, P.select),
+        at(B.cardIn + MOVE, P.rest),
+        at(B.resetStart, P.rest),
+        at(B.T, P.start),
+      ]);
+      k.ring(stage, ...P.dev, B.devClick, "ring--big");
+      k.ring(stage, ...P.load, B.loadClick);
+      k.ring(stage, ...P.folder, B.folderClick);
+      k.ring(stage, ...P.select, B.selectClick);
+    </script>
+    <style>
+      .ring--big {
+        width: 88px;
+        height: 88px;
+        margin: -44px 0 0 -44px;
+        border-width: 4px;
+      }
+    </style>
+    <script src="../shared/timeline.js"></script>
+  </body>
+</html>

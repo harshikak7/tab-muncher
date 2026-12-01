@@ -167,7 +167,7 @@ export function Preview({ mascot, onPick }: Props) {
         <span className="preview__title">
           Previewing <b>{mascot.label}</b>
         </span>
-        <button className="pill" onClick={newTab} disabled={tabs.length >= MAX_TABS}>
+        <button className="preview__add" onClick={newTab} disabled={tabs.length >= MAX_TABS}>
           + Tab
         </button>
       </div>
