@@ -17,9 +17,11 @@ interface Props {
   still: boolean;
   art: string;
   alt: string;
+  /** Describes the clip for screen readers. */
+  label: string;
 }
 
-export function StepClip({ step, active, playing, still, art, alt }: Props) {
+export function StepClip({ step, active, playing, still, art, alt, label }: Props) {
   const base = `/media/step-${step}`;
   const poster = `${base}-poster.png`;
   const mp4 = `${base}.mp4`;
@@ -50,13 +52,13 @@ export function StepClip({ step, active, playing, still, art, alt }: Props) {
       <div className="clip__ph">
         <span className="clip__soon">clip coming</span>
         <span className="clip__ledge" aria-hidden />
-        <img className="clip__art" src={art} alt={alt} loading="lazy" />
+        <img className="clip__art" src={art} alt={posterOk || showVideo ? "" : `${alt}. ${label}`} loading="lazy" />
       </div>
       {!missing.has(poster) && (
         <img
           className={`clip__layer ${posterOk ? "is-on" : ""}`}
           src={poster}
-          alt=""
+          alt={showVideo ? "" : label}
           loading="lazy"
           onLoad={() => setPosterOk(true)}
           onError={() => missing.add(poster)}
@@ -72,7 +74,7 @@ export function StepClip({ step, active, playing, still, art, alt }: Props) {
           preload="metadata"
           poster={posterOk ? poster : undefined}
           onLoadedData={() => setVideoOk(true)}
-          aria-hidden
+          aria-label={label}
         >
           <source src={`${base}.webm`} type="video/webm" />
           <source

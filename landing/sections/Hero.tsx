@@ -10,13 +10,13 @@ export function Hero({ mascot, onPick }: Props) {
   const next = MASCOTS[(MASCOTS.findIndex((m) => m.id === mascot.id) + 1) % MASCOTS.length];
   return (
     <section className="hero" id="top">
-      <p className="hero__tag">A desktop pet for Windows + Chrome</p>
+      <p className="hero__tag">A desktop pet for Chrome, on Windows</p>
       <h1 className="hero__title">
         <span>Close a tab.</span>{" "}
         <span>
           Feed your{" "}
           <button className="inpet" onClick={() => onPick(next.id)} aria-label={`${mascot.label} the ${mascot.full}. Switch to ${next.label}`}>
-            <img key={mascot.id} src={mascot.src} alt="" />
+            <img key={mascot.id} src={mascot.src} alt={`${mascot.label} the ${mascot.full.toLowerCase()}`} />
           </button>{" "}
           pet.
         </span>

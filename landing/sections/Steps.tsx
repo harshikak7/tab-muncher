@@ -42,6 +42,8 @@ function CopyButton({ text }: { text: string }) {
 interface Step {
   title: string;
   line: string;
+  /** What the clip shows, for screen readers. */
+  clip: string;
   check: ReactNode[];
   mascot: MascotId;
   cta: ReactNode;
@@ -52,6 +54,7 @@ const STEPS: Step[] = [
   {
     title: "Install the app",
     line: "Run the installer, then pick your pet.",
+    clip: "Clip: download the Windows installer from GitHub Releases, click More info and Run anyway, then pick Iggy in the mascot picker.",
     check: ["Download and run the .exe", "Finish the installer", "Pick a mascot on first launch"],
     mascot: "iguana",
     cta: (
@@ -73,6 +76,7 @@ const STEPS: Step[] = [
   {
     title: "Get the extension",
     line: "Download the zip and unzip it.",
+    clip: "Clip: download tab-muncher-extension.zip, right-click it and choose Extract All to get the tab-muncher-extension folder.",
     check: [
       "Download the .zip",
       <>
@@ -90,6 +94,7 @@ const STEPS: Step[] = [
   {
     title: "Load it in Chrome",
     line: "Three clicks on Chrome’s extensions page.",
+    clip: "Clip: on chrome://extensions turn on Developer mode, click Load unpacked and select the tab-muncher-extension folder.",
     check: [
       <>
         Open <code>chrome://extensions</code>
@@ -107,6 +112,7 @@ const STEPS: Step[] = [
   {
     title: "Feed your tabs",
     line: "Close a tab and watch it chomp.",
+    clip: "Clip: close a tab in Chrome and Iggy hops over and eats it while the tabs eaten counter goes up.",
     check: ["Open a few tabs in Chrome", "Close one. Chomp!", "Right-click your pet to switch"],
     mascot: "salamander",
     cta: (
@@ -236,7 +242,7 @@ export function Steps() {
                     ))}
                   </ol>
                 ) : (
-                  <StepClip step={i + 1} active={on} playing={on && inView} still={still} art={m.src} alt="" />
+                  <StepClip step={i + 1} active={on} playing={on && inView} still={still} art={m.src} alt={`${m.label} the ${m.full.toLowerCase()}`} label={s.clip} />
                 )}
               </div>
               <div className="step__bar">

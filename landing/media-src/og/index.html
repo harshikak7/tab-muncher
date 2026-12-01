@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+  Share image (Open Graph / Twitter card), 1200x630.
+  Rendered by `npm --prefix landing/media-src run og` -> landing/public/og-image.png.
+  Everything important stays inside the centre safe area (1000x500, the dashed box when you
+  open this file with ?guides) because WhatsApp, LinkedIn and X crop the edges differently.
+  Iggy is the app's real rig (happy pose) from ../assets/rig-iguana.js.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Share image</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@700;800&display=block"
+    />
+    <link rel="stylesheet" href="../shared/scene.css" />
+    <style>
+      .stage {
+        width: 1200px;
+        height: 630px;
+        background-size: 28px 28px;
+      }
+      .safe {
+        position: absolute;
+        left: 100px;
+        top: 65px;
+        width: 1000px;
+        height: 500px;
+      }
+      .guides .safe {
+        outline: 2px dashed #e0457b;
+      }
+      .copy {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 640px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .site {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font: 800 34px/1 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .site__icon {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: 58px;
+        height: 52px;
+        overflow: hidden;
+        border-radius: 16px 16px 6px 6px;
+        background: var(--tint);
+      }
+      .site__icon img {
+        display: block;
+        height: 50px;
+        width: auto;
+      }
+      h1 {
+        margin: 34px 0 30px;
+        font: 800 108px/0.92 var(--display);
+        letter-spacing: -0.05em;
+      }
+      h1 span {
+        display: block;
+        white-space: nowrap;
+      }
+      .pill {
+        align-self: flex-start;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: var(--tint);
+        color: var(--ink);
+        box-shadow: 0 0 0 3px var(--ink);
+        font: 800 30px/1 var(--body);
+      }
+      /* Iggy rising out of a tab shape (the sprite is a bust, so it sits on an edge) */
+      .pet {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 340px;
+        height: 430px;
+      }
+      .pet__tab {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 250px;
+        border-radius: 44px 44px 0 0;
+        background: var(--tint);
+        box-shadow: inset 0 -6px 0 var(--accent);
+      }
+      .pet__rig {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        translate: -50% 0;
+      }
+      .pet__rig svg {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="safe">
+        <div class="copy">
+          <div class="site">
+            <span class="site__icon"><img src="../assets/iguana.webp" alt="" /></span>
+            Tab Muncher
+          </div>
+          <h1><span>Close a tab.</span><span>Feed your pet.</span></h1>
+          <div class="pill">Free for Windows + Chrome</div>
+        </div>
+        <div class="pet">
+          <div class="pet__tab"></div>
+          <div class="pet__rig"></div>
+        </div>
+      </div>
+    </div>
+    <img src="../assets/iguana.webp" alt="" style="display: none" />
+    <script src="../assets/rig-iguana.js"></script>
+    <script>
+      if (new URLSearchParams(location.search).has("guides")) document.documentElement.classList.add("guides");
+      const rig = window.RIG.iguana;
+      const [, , bw, bh] = rig.meta.bbox;
+      const W = 320;
+      const host = document.querySelector(".pet__rig");
+      host.insertAdjacentHTML("beforeend", rig.poses["happy-0"].replaceAll("__ART__", "../assets/iguana.webp"));
+      const svg = host.lastElementChild;
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", (W * bh) / bw);
+    </script>
+    <script src="../shared/timeline.js"></script>
+  </body>
+</html>

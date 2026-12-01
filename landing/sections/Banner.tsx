@@ -4,7 +4,7 @@ import { LINKS } from "../release";
 export function Banner({ mascot }: { mascot: Mascot }) {
   return (
     <section className="banner" aria-labelledby="banner-title">
-      <img className="banner__pet" src={mascot.src} alt="" loading="lazy" />
+      <img className="banner__pet" src={mascot.src} alt={`${mascot.label} the ${mascot.full.toLowerCase()}, waiting to be fed`} loading="lazy" />
       <div className="banner__body">
         <h2 id="banner-title">Feed your pet.</h2>
         <div className="banner__cta">

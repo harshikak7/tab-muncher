@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tab-muncher.vercel.app/sitemap.xml

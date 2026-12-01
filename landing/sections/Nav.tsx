@@ -62,9 +62,9 @@ export function Nav({ mascot }: { mascot: Mascot }) {
   return (
     <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
       <nav className="nav__in" aria-label="Primary">
-        <a className="brand" href="#top">
+        <a className="brand" href="#top" aria-label="Tab Muncher, back to top">
           <span className="brand__icon">
-            <img src={mascot.src} alt="" />
+            <img src={mascot.src} alt={`${mascot.label} the ${mascot.full.toLowerCase()}`} />
           </span>
           Tab Muncher
         </a>

@@ -225,6 +225,8 @@ export function Preview({ mascot, onPick }: Props) {
 
         <motion.div
           className="preview__mascot"
+          role="img"
+          aria-label={`${mascot.label} the ${mascot.full.toLowerCase()}, perched on the active tab`}
           style={{ x, y, width: g.W, height: g.H }}
           onClick={pet}
           onContextMenu={(e) => {
@@ -282,7 +284,7 @@ export function Preview({ mascot, onPick }: Props) {
                       }}
                       aria-label={m.label}
                     >
-                      <img src={m.src} alt="" />
+                      <img src={m.src} alt={`${m.label} the ${m.full.toLowerCase()}`} />
                     </button>
                   ))}
                 </div>

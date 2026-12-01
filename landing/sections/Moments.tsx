@@ -63,7 +63,7 @@ function Eats({ m }: { m: Mascot }) {
 
   return (
     <div className="moment__scene" ref={ref}>
-      <div className="moment__pet" style={{ width: W, height: g.H }}>
+      <div className="moment__pet" role="img" aria-label={`${m.label} eating a closed tab`} style={{ width: W, height: g.H }}>
         <MascotRig m={m} width={W} mouth={mouth} sleepy={false} happy={happy} worried={false} blinkTick={0} />
       </div>
       <motion.span
@@ -110,7 +110,7 @@ function Sweats({ m }: { m: Mascot }) {
           <i key={i} />
         ))}
       </div>
-      <div className="moment__pet" style={{ width: W, height: g.H }}>
+      <div className="moment__pet" role="img" aria-label={`${m.label} sweating with too many tabs open`} style={{ width: W, height: g.H }}>
         <MascotRig m={m} width={W} mouth={mouth} sleepy={false} happy={false} worried={n >= 8} blinkTick={0} />
       </div>
     </div>
@@ -129,7 +129,7 @@ function Naps({ m }: { m: Mascot }) {
         <i>z</i>
         <i>z</i>
       </span>
-      <div className="moment__pet moment__pet--breathe" style={{ width: W, height: g.H }}>
+      <div className="moment__pet moment__pet--breathe" role="img" aria-label={`${m.label} napping`} style={{ width: W, height: g.H }}>
         <MascotRig m={m} width={W} mouth={mouth} sleepy happy={false} worried={false} blinkTick={0} />
       </div>
     </div>
